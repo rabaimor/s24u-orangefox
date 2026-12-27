@@ -1,0 +1,23 @@
+# From DZG1's own two tables: the logical partitions as its recovery.img has
+# them, less the AVB checks a GSI would fail; /metadata, /data, /cache and
+# the rest as Android mounts them, vendor_boot's fstab.qcom. /data is the one
+# change: plain f2fs with none of Samsung's encryption flags; an encrypted
+# /data shows as unmountable and is left alone.
+#<src>  <mount point>  <type>  <flags>  <fs_mgr flags>
+system	/system	erofs	ro	wait,logical,first_stage_mount
+system	/system	ext4	ro	wait,logical,first_stage_mount
+system	/system	f2fs	ro	wait,logical,first_stage_mount
+system_ext	/system_ext	erofs	ro	wait,logical,first_stage_mount
+system_ext	/system_ext	ext4	ro	wait,logical,first_stage_mount
+product	/product	erofs	ro	wait,logical,first_stage_mount
+product	/product	ext4	ro	wait,logical,first_stage_mount
+vendor	/vendor	erofs	ro	wait,logical,first_stage_mount
+vendor	/vendor	ext4	ro	wait,logical,first_stage_mount
+vendor_dlkm	/vendor_dlkm	erofs	ro	wait,logical,first_stage_mount
+system_dlkm	/system_dlkm	erofs	ro	wait,logical,first_stage_mount
+odm	/odm	erofs	ro	wait,logical,first_stage_mount
+
+/dev/block/by-name/metadata	/metadata	f2fs	noatime,nosuid,nodev,discard,sync,fsync_mode=strict,data_flush	wait,check,formattable,wrappedkey,first_stage_mount
+/dev/block/bootdevice/by-name/userdata	/data	f2fs	noatime,nosuid,nodev,discard,usrquota,grpquota,fsync_mode=nobarrier,reserve_root=32768,resgid=5678	latemount,wait,check,quota,reservedsize=128M,sysfs_path=/sys/devices/platform/soc/1d84000.ufshc,checkpoint=fs,fscompress
+/dev/block/bootdevice/by-name/cache	/cache	ext4	noatime,nosuid,nodev,noauto_da_alloc,discard,journal_checksum,data=ordered,errors=panic	wait,check
+/dev/block/bootdevice/by-name/misc	/misc	emmc	defaults	defaults

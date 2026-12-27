@@ -1,0 +1,24 @@
+#!/bin/sh
+# Flashes one recovery over Download mode, by odin4, and nothing else.
+#   ./flash <finished folder>         OrangeFox
+#   ./flash <finished folder> back    Samsung's own recovery again
+# The tar must hold recovery.img alone, so no bootloader can come along with it.
+# The phone is not restarted: Android's start would put Samsung's recovery back.
+# Read docs/flash.md first. The log and the times land beside the tar.
+say() { echo "STOP, nothing was written: $1" >&2; exit 1; }
+case "$#:$2" in 1:) n=orangefox.tar;; 2:back) n=samsung-recovery.tar;; *) sed -n '2,7s/^# //p' "$0" >&2; exit 2;; esac
+d=$(realpath -- "$1") || exit 2
+t=$d/$n
+case $t in *[!A-Za-z0-9._/+-]*) say "a path of plain characters, please";; esac
+[ -f "$t" ] || say "no $t"
+want=$(awk -v n="$n" '$2 == n {print $1}' "$d/SHA256")
+[ -n "$want" ] && [ "$(sha256sum "$t" | cut -d' ' -f1)" = "$want" ] || say "the tar's checksum differs from SHA256"
+[ "$(tar -tf "$t")" = recovery.img ] || say "the tar holds more or other than recovery.img"
+for p in odin4 lsusb script; do command -v $p > /dev/null || say "no $p here"; done
+[ "$(lsusb | grep -a -c '04e8:685d')" = 1 ] || say "not exactly one phone in Download mode"
+log=$t.$(date +%Y%m%d-%H%M%S)
+echo "start $(date '+%F %T'): odin4 --verbose -a $t" > "$log.watch"
+script -qefc "odin4 --verbose -a $t" "$log.log"
+r=$?
+echo "exit $r $(date '+%F %T')" >> "$log.watch"
+exit $r

@@ -1,0 +1,38 @@
+--- a/partitionmanager.cpp
++++ b/partitionmanager.cpp
+@@ -19,6 +19,8 @@
+ 	along with TWRP.  If not, see <http://www.gnu.org/licenses/>.
+ */
+ 
++#include <fstream>
++#include <set>
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+@@ -4805,6 +4807,17 @@
+ void TWPartitionManager::Unlock_Block_Partitions() {
+ 	int fd, OFF = 0;
+ 
++	// Partitions a device locked on purpose before the recovery started stay
++	// read-only: /dev/bootloader-ro names one a line, first word.
++	std::set<std::string> keep;
++	std::ifstream locked("/dev/bootloader-ro");
++	for (std::string line; std::getline(locked, line);) {
++		char node[PATH_MAX];
++		const std::string by_name = "/dev/block/by-name/" + line.substr(0, line.find(' '));
++		if (realpath(by_name.c_str(), node) != NULL)
++			keep.insert(node);
++	}
++
+ 	const std::string block_path = "/dev/block/";
+ 	DIR* d = opendir(block_path.c_str());
+ 	if (d != NULL) {
+@@ -4812,6 +4825,8 @@
+ 		while ((de = readdir(d)) != NULL) {
+ 			if (de->d_type == DT_BLK) {
+ 				std::string block_device = block_path + de->d_name;
++				if (keep.count(block_device))
++					continue;
+ 				if ((fd = open(block_device.c_str(), O_RDONLY | O_CLOEXEC)) < 0) {
+ 					#ifdef OF_LOOP_DEVICE_ERRORS_TO_LOG
+ 					LOGINFO("unable to open block device %s: %s\n", block_device.c_str(), strerror(errno));

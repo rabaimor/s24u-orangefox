@@ -1,0 +1,103 @@
+#!/usr/bin/env -S python3 -I -B
+"""From Samsung's firmware to a checked OrangeFox for the SM-S928B, in one command.
+
+  ./build
+  ./build --config <file>
+
+What is yours stands in the file "config"; see config.default. The folder lands
+in WORK/images/ only once every check says ok. Nothing here touches a phone."""
+import io
+import os
+import shutil
+import sys
+import tarfile
+import time
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "lib"))
+import checks
+import samsung
+import source
+from common import HERE, Stop, config, need, read, run, say, sha256, write
+from image import Image
+
+OUT = "out/target/product/e3q/recovery.img"
+
+
+def limits(cfg):
+    """How many jobs, and how much memory Soong's analysis may take, by what the computer has"""
+    memory = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") >> 30
+    jobs = int(cfg["JOBS"] or max(1, min(os.cpu_count(), memory // 2)))
+    big = memory >= 28
+    return jobs, {"GOGC": os.environ.get("GOGC", "80" if big else "30"),
+                  "GOMEMLIMIT": os.environ.get("GOMEMLIMIT", f"{memory * 1024 * 45 // 100 if big else 7000}MiB")}
+
+
+def pack(path, image):
+    """A tar with recovery.img alone, as Download mode takes it"""
+    with tarfile.open(path, "w", format=tarfile.USTAR_FORMAT) as tar:
+        m = tarfile.TarInfo("recovery.img")
+        m.size, m.mode = len(image), 0o644
+        tar.addfile(m, io.BytesIO(image))
+
+
+def main():
+    args, where = sys.argv[1:], os.path.join(HERE, "config")
+    if len(args) == 2 and args[0] == "--config":
+        where, args = args[1], []
+    if args:
+        sys.exit(__doc__)
+    started, cfg = time.time(), config(where)
+    need(["lz4", "git", "bash"])
+
+    name, stock_path = samsung.recovery(cfg)
+    stock = Image(stock_path)
+    top = source.fetch(cfg)
+    say("This project's own into OrangeFox's sources")
+    laid = source.lay(cfg, top, stock)
+    if run([sys.executable, "-I", "-B", os.path.join(HERE, "lib/prune.py"), top], os.path.join(cfg["WORK"], "prune.log")):
+        raise Stop("prune.py failed; its words are in prune.log")
+
+    say("The build: minutes when little changed, hours the first time on a small computer")
+    jobs, env = limits(cfg)
+    print("  ", jobs, "jobs,", ", ".join(f"{k}={v}" for k, v in env.items()))
+    log, image = os.path.join(cfg["WORK"], "build.log"), os.path.join(top, OUT)
+    if run(["bash", os.path.join(HERE, "lib/make.sh"), top, os.path.join(cfg["WORK"], "tmp"), jobs], log, env=env) or not os.path.exists(image):
+        words = read(log).decode(errors="replace").splitlines()
+        first = next((i for i, w in enumerate(words) if "FAILED:" in w or "error:" in w), len(words) - 15)
+        raise Stop(f"the build failed, {log}:\n" + "\n".join(w[:400] for w in words[max(0, first):first + 15]))
+
+    say("Checks")
+    ours, report = Image(image), checks.Report()
+    checks.frame(stock, ours, report)
+    checks.ramdisk(stock, ours, report)
+    checks.font(ours, laid, report)
+    gone = source.missing(top)
+    report.ok(gone == [], "no step of the build misses a module" if gone == [] else "the build's steps can't be read" if gone is None
+              else f"modules missing, prune.py cut too much: {'; '.join(gone[:5])}")
+    if report.bad:
+        raise Stop(f"{report.bad} BAD: no finished folder. The image is {image}, for a look alone")
+
+    say("Finished")
+    images = os.path.join(cfg["WORK"], "images")
+    n = 1
+    while os.path.exists(folder := os.path.join(images, f"orangefox-{name}-{n}")):
+        n += 1
+    part = folder + ".part"
+    shutil.rmtree(part, ignore_errors=True)
+    os.makedirs(part)
+    write(os.path.join(part, "recovery.img"), ours.body)
+    pack(os.path.join(part, "orangefox.tar"), ours.body)
+    pack(os.path.join(part, "samsung-recovery.tar"), stock.body)
+    write(os.path.join(part, "REPORT.txt"), f"OrangeFox over Samsung's {name}, made {time.strftime('%F %T')}\n\n" + "\n".join(report.lines) + "\n")
+    write(os.path.join(part, "SHA256"), "".join(f"{sha256(os.path.join(part, f))}  {f}\n" for f in sorted(os.listdir(part)) if f != "SHA256"))
+    os.rename(part, folder)
+    print(f"   {folder}\n   {len(report.lines)} lines of checks, none BAD; {time.time() - started:.0f} s\n   docs/flash.md is the way onto the phone")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Stop as stop:
+        sys.exit(f"\nSTOP: {stop}")
+    except KeyboardInterrupt:
+        sys.exit("\nstopped by you")

@@ -1,0 +1,13 @@
+diff --git a/core/envsetup.mk b/core/envsetup.mk
+index f82e861..6f9ff9b 100644
+--- a/core/envsetup.mk
++++ b/core/envsetup.mk
+@@ -148,7 +148,7 @@ ifeq ($(HOST_OS),linux)
+   ifeq (,$(filter-out windows,$(HOST_CROSS_OS)))
+     # We can only create static host binaries for Linux, so if static host
+     # binaries are requested, turn off Windows cross-builds.
+-    ifeq ($(BUILD_HOST_static),)
++    ifeq ($(BUILD_HOST_static)$(FOX_NO_HOST_CROSS),)
+       HOST_CROSS_OS := windows
+       HOST_CROSS_ARCH := x86
+       HOST_CROSS_2ND_ARCH := x86_64

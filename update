@@ -1,0 +1,31 @@
+#!/bin/sh
+# A new OrangeFox from inside a running one, over adb, without Download mode.
+#   ./update <finished folder>
+# The phone must be in OrangeFox. Only the partition recovery is written.
+# ADB in the config, or in front of the line, says which adb: ADB="adb -s <serial>"
+here=$(dirname "$(realpath -- "$0")")
+[ $# = 1 ] || { sed -n '2,5s/^# //p' "$0" >&2; exit 2; }
+stop() { echo "STOP, nothing was written: $1" >&2; exit 1; }
+[ -n "$ADB" ] || ADB=$(sed -n 's/^ADB=//p' "$here/config" 2>/dev/null)
+ADB=${ADB:-adb}
+i=$1/recovery.img
+[ -f "$i" ] || stop "no $i"
+want=$(awk '$2 == "recovery.img" {print $1}' "$1/SHA256")
+[ -n "$want" ] && [ "$(sha256sum "$i" | cut -d' ' -f1)" = "$want" ] || stop "the image's checksum differs from SHA256"
+[ "$($ADB get-state < /dev/null 2>&1)" = recovery ] || stop "no phone in a recovery, or more than one: ADB=\"$ADB\""
+$ADB push "$i" /tmp/new-recovery.img < /dev/null && $ADB push "$here/lib/put.sh" /tmp/put.sh < /dev/null || stop "the copy failed"
+# It runs on by itself there, so a pulled cable can't leave a half-written partition.
+$ADB shell "rm -f /tmp/put.out; setsid sh /tmp/put.sh /tmp/new-recovery.img $want > /tmp/put.out 2>&1 < /dev/null &" < /dev/null
+n=0
+while [ $n -lt 60 ]; do
+	sleep 2; n=$((n + 1))
+	out=$($ADB shell cat /tmp/put.out < /dev/null 2>/dev/null | tr -d '\r')
+	case $out in *"END "[01]*)
+		echo "$out"
+		$ADB shell rm -f /tmp/new-recovery.img /tmp/put.sh < /dev/null
+		case $out in *"END 0"*) echo "Now: $ADB reboot recovery"; exit 0;; esac
+		exit 1;;
+	esac
+done
+echo "no answer from the phone after two minutes. Don't restart it; look: $ADB shell cat /tmp/put.out" >&2
+exit 1

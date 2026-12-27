@@ -1,0 +1,30 @@
+--- a/gui/action.cpp
++++ b/gui/action.cpp
+@@ -2620,6 +2620,27 @@
+ 			path_two = "";
+ 		}
+ 		
++		// A device may list its light's levels: each tap takes the next, then off.
++		if (!path_one.empty() && TWFunc::Path_Exists(path_one + "/levels")) {
++			std::string list, now, next = "0";
++			TWFunc::read_file(path_one + "/levels", list);
++			TWFunc::read_file(path_one + "/brightness", now);
++			std::vector<std::string> levels = TWFunc::Split_String(list, " ");
++			for (size_t i = 0; i < levels.size(); i++) {
++				if (now == "0") {
++					next = levels[0];
++					break;
++				}
++				if (now == levels[i]) {
++					next = i + 1 < levels.size() ? levels[i + 1] : "0";
++					break;
++				}
++			}
++			TWFunc::write_to_file(path_one + "/brightness", next);
++			DataManager::SetValue("of_flash_on", next == "0" ? "0" : "1");
++			return 0;
++		}
++
+ 		if (!path_one.empty()) {
+ 			bright_one = path_one + "/brightness";
+ 			max_one = path_one + "/max_brightness";

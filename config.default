@@ -1,0 +1,29 @@
+# Copy this file to "config", in the same folder, and fill that one in. It is
+# yours: git doesn't track it.
+
+# Where things are
+# Samsung's firmware for the build that is on your SM-S928B, the zip as you
+# downloaded it, or a folder with its AP package unpacked. Only read.
+FIRMWARE=
+# A folder with 100 GB free. Finished images land in its images/.
+WORK=
+# A checkout of OrangeFox's fox_16.0 you have already. Empty: it is fetched into WORK.
+SOURCE=
+# yes: the newest state of OrangeFox's branch, untested here.
+# Empty: the very state in manifest.xml, which this was tried with.
+NEWEST=
+# How update reaches adb, when it isn't simply "adb": adb -s <serial>
+ADB=
+
+# The build
+# How many jobs run at once. Empty: one a core, fewer when the memory is small.
+JOBS=
+# The name OrangeFox shows as the maintainer of your build.
+MAINTAINER=Unofficial
+
+# Your own font. A folder with its weights, each a .ttf of its own; the ones
+# nearest to 400 and 500 are taken. It stands in the font menu beside
+# OrangeFox's seven and is what the recovery starts with. Empty: OrangeFox's.
+FONT=
+# What the menu calls it. Empty: the name the font gives itself.
+FONT_NAME=
