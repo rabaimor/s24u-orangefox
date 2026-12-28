@@ -8,7 +8,7 @@ In brackets stands how each thing is known: "read" in the bootloader's code or a
 Samsung's bootloaders of One UI 8 and later set the lock again at every start (read, in July 2026's S928BXXS6DZG1).
 So an unlocked S24 Ultra stays unlocked only while an older bootloader runs.
 
-On a phone opened the way of https://github.com/keyarr/oems24-audit/issues/10, that older bootloader lies in the partition `toolsfv`.
+On a phone opened [the way of this guide](https://github.com/rabaimor/s24u-unlock), that older bootloader lies in the partition `toolsfv`.
 If it goes from there, the phone's own bootloader starts instead, locks the phone and erases it (inferred).
 A broken file there is worse than a lock: no Android and no Download mode (inferred).
 

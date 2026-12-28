@@ -17,7 +17,7 @@ Nothing of Samsung's is in here.
 
 ## What you need
 
-- An SM-S928B whose bootloader is unlocked, and [docs/lock.md](docs/lock.md) read, since some things lock and erase it again.
+- An SM-S928B whose bootloader is unlocked, [as this guide does it](https://github.com/rabaimor/s24u-unlock), and [docs/lock.md](docs/lock.md) read, since some things lock and erase it again.
 - Samsung's firmware for the very build that is on the phone, the whole zip.
 - A Linux computer, x86-64, with 100 GB free and 16 GB of memory or more, Python 3.11 or newer, and these programs:
 
@@ -95,5 +95,10 @@ Unlocked, the bootloader takes any key; so the signature protects nothing, it on
 
 - [OrangeFox](https://orangefox.download) and [TWRP](https://twrp.me), whose recovery this is; the patches to it are under its license, GPL-3.0.
 - The device tree is Apache-2.0. The settings for the screen's brightness, the frame rate and the blanking at the start come from TeamWin's `android_device_samsung_e3q` and Gaboxcore's OrangeFox tree, its shape from OrangeFox's own `mondrian`.
+
+## Licence
+
+GPL-3.0 or later, in [LICENSE](LICENSE): use it, change it, pass it on, and what you pass on stays open.
+The device tree in `device/` stays Apache-2.0.
 
 This is not made or endorsed by Samsung, OrangeFox or TeamWin.
