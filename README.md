@@ -4,7 +4,9 @@ OrangeFox, a recovery with a touch screen, for the Galaxy S24 Ultra, SM-S928B.
 One command turns Samsung's firmware and OrangeFox's sources into a recovery that is ready for the phone, and checks it first.
 
 **Where it stands, 2026-12-27:** OrangeFox R12.0, `fox_16.0`, runs on an SM-S928B with One UI 8.5 of July 2026 (S928BXXS6DZG1) installed: the screen, touch, adb as root, the log, the light.
-Installing a zip, backups, MTP, sideload and fastbootd are built in and not tried yet.
+A whole backup and flashing images from its menu work too. Installing a zip, MTP, sideload and fastbootd are built in and not tried yet.
+
+**Ready to flash:** [the release](https://github.com/rabaimor/s24u-orangefox/releases/latest) is the very image that runs on that phone. Everything below is for building your own.
 
 ## What it is
 
