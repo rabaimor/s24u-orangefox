@@ -65,7 +65,7 @@ Only a run without a single BAD leaves a finished folder: the image, a tar for D
 - **adb is open and root,** from the start and to any computer. Whoever holds the phone and a cable has the phone; that is true of any recovery on an unlocked one.
 - **`/data` is taken as plain f2fs.** An encrypted `/data` can't be opened: its key sits in Samsung's security chip. "Format Data" makes a plain one, which the recovery then reads and saves whole. A system that encrypts `/data` again shuts it out again.
 - **The light has two levels,** one for the dark and one to find things. Each tap goes on: low, high, off.
-- **Your font,** if you name one: beside OrangeFox's seven in the menu, and the one it starts with.
+- **A custom font, optional:** it joins OrangeFox's seven in the menu, and is the one it starts with.
 
 The phone doesn't vibrate in it, and OrangeFox's own updates are off, since they know nothing of this phone.
 
