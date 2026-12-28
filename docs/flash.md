@@ -8,7 +8,8 @@ Your data stays; "Format Data" is a step of its own, in OrangeFox, and only on y
 Before:
 
 - The phone runs the very Samsung build the folder is named after: `adb shell getprop ro.build.version.incremental`.
-- Auto Blocker is off, or Download mode takes nothing: `adb shell settings get secure rampart_auto_enabled_switch_enabled` says `0`.
+- Auto Blocker is off, or Download mode takes nothing: `adb shell settings get secure rampart_main_switch_enabled` says `0`.
+  Its option "Turn on automatically" is off too, or it comes back by itself after 30 minutes: `rampart_auto_enabled_switch_enabled` says `0` as well (both read in Samsung's app).
 - The battery is over 60 %.
 
 Then, with the cable in, no keys held:
